@@ -6,15 +6,15 @@ const sites = {
             url: "./teacher/教員マッチングサイト/"
         },
         {
-            name: "スマモリ（教員用）",
-            url: "./sumamori-web/index.html"
+             name: "きくまど",
+    url: "/school-portal/parent/%E3%81%8D%E3%81%8F%E3%81%BE%E3%81%A9/index.html"
         }
     ],
 
     parent: [
         {
-            name: "きくまど",
-           url: "./parent/きくまど/"
+          name: "きくまど",
+    url: "/school-portal/parent/%E3%81%8D%E3%81%8F%E3%81%BE%E3%81%A9/index.html"
         },
         {
             name: "不登校支援情報サイト",
