@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buncollege | マッチングシステム（コア）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="logo-text">Buncollege</span>
+      </div>
+      <!-- 統合先から渡されたユーザー情報を表示 -->
+      <div id="user-status-bar" class="user-status-bar">
+        <span id="current-user-info" class="user-pill">読み込み中...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="app-view">
+      <!-- ナビゲーションメニュー -->
+      <nav class="main-nav">
+        <button class="nav-btn active" data-target="tab-search" id="nav-search">
+          🔍 指導員検索
+        </button>
+        <button class="nav-btn" data-target="tab-offers" id="nav-offers">
+          📩 オファー・連絡先開示
+        </button>
+        <button class="nav-btn" data-target="tab-chat" id="nav-chat">
+          💬 チャット
+        </button>
+        <button class="nav-btn" data-target="tab-eval" id="nav-eval">
+          🏅 最終評価・実績バッジ
+        </button>
+        <button class="nav-btn" data-target="tab-profile" id="nav-profile">
+          👤 2層プロフィール設定
+        </button>
+      </nav>
+
+      <!-- 指導員検索（教員用） -->
+      <div id="tab-search" class="tab-content">
+        <div class="section-header">
+          <h2>専門大学生指導員を探す</h2>
+          <p>公開プロフィールと学校認定バッジを確認し、指導オファーを送信できます。</p>
+        </div>
+
+        <div class="filter-bar card">
+          <select id="filter-category">
+            <option value="all">すべての文化部ジャンル</option>
+            <option value="吹奏楽">吹奏楽</option>
+            <option value="美術">美術</option>
+            <option value="技術">技術・プログラミング</option>
+            <option value="合唱">合唱</option>
+            <option value="演劇">演劇</option>
+          </select>
+          <input type="text" id="filter-keyword" placeholder="大学名・楽器名・スキルで検索..." />
+        </div>
+
+        <div id="instructor-list" class="card-grid"></div>
+      </div>
+
+      <!-- オファー管理＆2段階連絡先開示 -->
+      <div id="tab-offers" class="tab-content hidden">
+        <div class="section-header">
+          <h2>オファー管理・2段階連絡先開示</h2>
+          <p>オファーが「承認（approved）」されたペアのみ、双方の秘匿情報（本名・連絡先・履歴書）が開示されます。</p>
+        </div>
+        <div id="offer-list" class="stack-list"></div>
+      </div>
+
+      <!-- マッチング専用チャット -->
+      <div id="tab-chat" class="tab-content hidden">
+        <div class="section-header">
+          <h2>マッチング専用チャット</h2>
+          <p>オファー承認済みの相手と初回面談や指導日程を調整できます。</p>
+        </div>
+        <div class="chat-layout card">
+          <aside class="chat-sidebar">
+            <h3>マッチング成立済み</h3>
+            <ul id="chat-room-list" class="chat-room-list"></ul>
+          </aside>
+          <div class="chat-main">
+            <div id="chat-header" class="chat-header">左のリストから相手を選択してください</div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-input-area hidden">
+              <input type="text" id="chat-input" placeholder="メッセージを入力..." required />
+              <button type="submit" class="btn btn-pill-primary">送信</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最終評価＆実績バッジ -->
+      <div id="tab-eval" class="tab-content hidden">
+        <div class="section-header">
+          <h2>指導評価・実績バッジ</h2>
+          <p>短期試験雇用・指導終了後の評価入力と、自動集計された実績バッジを確認できます。</p>
+        </div>
+
+        <div id="teacher-eval-section" class="card hidden" style="margin-bottom: 18px;">
+          <h3>指導員の最終評価を入力する</h3>
+          <form id="eval-form" style="margin-top: 12px;">
+            <div class="form-group">
+              <label>評価対象の指導員（マッチング成立済み）</label>
+              <select id="eval-target-select" required></select>
+            </div>
+            <div class="form-group">
+              <label>総合評価（5段階）</label>
+              <select id="eval-score" required>
+                <option value="5">★★★★★（5：非常に優秀・強く推薦）</option>
+                <option value="4">★★★★☆（4：優秀・満足）</option>
+                <option value="3">★★★☆☆（3：標準）</option>
+                <option value="2">★★☆☆☆（2：やや改善が必要）</option>
+                <option value="1">★☆☆☆☆（1：不十分）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>指導評価コメント（実績レポートとして蓄積されます）</label>
+              <textarea id="eval-comment" rows="3" required placeholder="生徒への指導の丁寧さや専門性について記入してください"></textarea>
+            </div>
+            <button type="submit" class="btn btn-pill-primary">評価を送信してバッジに反映</button>
+          </form>
+        </div>
+
+        <div id="badge-summary-area" class="card"></div>
+      </div>
+
+      <!-- 2層プロフィール設定 -->
+      <div id="tab-profile" class="tab-content hidden">
+        <div class="section-header">
+          <h2>2層プロフィール設定</h2>
+          <p>「公開情報」と、マッチング成立後のみ相手に開示される「秘匿情報」を分けて管理します。</p>
+        </div>
+
+        <form id="profile-form" class="profile-grid">
+          <div class="card">
+            <span class="layer-tag public">第1層：公開情報（検索一覧に表示）</span>
+            <div id="public-fields-area"></div>
+          </div>
+
+          <div class="card">
+            <span class="layer-tag private">第2層：秘匿情報（オファー承認後のみ開示）</span>
+            <div class="form-group">
+              <label>本名（フルネーム）</label>
+              <input type="text" id="prof-realname" required />
+            </div>
+            <div class="form-group">
+              <label>電話番号</label>
+              <input type="tel" id="prof-phone" placeholder="090-0000-0000" />
+            </div>
+            <div class="form-group">
+              <label>連絡用メールアドレス</label>
+              <input type="email" id="prof-contact-email" required />
+            </div>
+            <div class="form-group" id="resume-field-group">
+              <label>履歴書・ポートフォリオURL（大学生用）</label>
+              <input type="url" id="prof-resume" placeholder="https://drive.google.com/..." />
+            </div>
+          </div>
+
+          <div class="profile-submit-area">
+            <button type="submit" class="btn btn-pill-primary btn-lg">プロフィールを保存する</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- オファー送信モーダル -->
+  <div id="offer-modal" class="modal hidden">
+    <div class="modal-content card">
+      <h3>指導オファーを送信</h3>
+      <p style="margin: 6px 0 14px;">送信先：<strong id="modal-target-name"></strong></p>
+      <form id="offer-form">
+        <input type="hidden" id="modal-target-id" />
+        <div class="form-group">
+          <label>希望する指導条件（曜日・時間帯・短期試験雇用の期間など）</label>
+          <textarea id="offer-conditions" rows="4" required placeholder="例：毎週水曜16:00〜18:00、まずは1ヶ月間の短期試験指導をお願いしたいです。"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-modal-btn" class="btn btn-pill-outline">キャンセル</button>
+          <button type="submit" class="btn btn-pill-primary">オファーを送信（pending）</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
