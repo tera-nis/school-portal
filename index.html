@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学校サポートポータル</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>学校サポートポータル</h1>
+        <p>ご利用になる方を選択してください</p>
+
+        <div class="menu">
+
+            <button onclick="showMenu('teacher')">
+                🏫 教員用
+            </button>
+
+            <button onclick="showMenu('parent')">
+                🎓 学生・保護者用
+            </button>
+
+        </div>
+
+        <div id="siteMenu" style="display:none;">
+            <h2 id="menuTitle"></h2>
+            <div id="siteLinks"></div>
+
+            <button onclick="goBack()">戻る</button>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
