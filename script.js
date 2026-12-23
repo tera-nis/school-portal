@@ -3,7 +3,7 @@ const sites = {
     teacher: [
         {
             name: "教員向けサイト",
-            url: "./teacher/index.html"
+            url: "./teacher/教員マッチングサイト/"
         },
         {
             name: "スマモリ（教員用）",
@@ -14,7 +14,7 @@ const sites = {
     parent: [
         {
             name: "きくまど",
-            url: "./parent/index.html"
+           url: "./parent/きくまど/"
         },
         {
             name: "不登校支援情報サイト",
